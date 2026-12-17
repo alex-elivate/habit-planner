@@ -55,7 +55,34 @@ enum ReminderScheduler {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
-    static func reschedule(model: AppModel, settings: ReminderSettings, now: Date = .now) async {
+    /// The latest pass, which the next waits for.
+    private static var latest: Task<Void, Never>?
+    /// A pass that has not started reading yet. A request made meanwhile joins it, since it
+    /// will read the newest data when it starts.
+    private static var waiting: Task<Void, Never>?
+
+    /// Replans the reminders, one pass at a time.
+    ///
+    /// Every reload asks for this, and launch asks again after counting from Health. Run side
+    /// by side, each pass read the pending list, cleared it and added its own plan, so a plan
+    /// built from older data could add back a reminder a newer one had dropped.
+    static func reschedule(model: AppModel, settings: ReminderSettings) async {
+        if let waiting {
+            await waiting.value
+            return
+        }
+        let previous = latest
+        let pass = Task {
+            await previous?.value
+            waiting = nil
+            await plan(model: model, settings: settings, now: .now)
+        }
+        waiting = pass
+        latest = pass
+        await pass.value
+    }
+
+    private static func plan(model: AppModel, settings: ReminderSettings, now: Date) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
         center.removePendingNotificationRequests(

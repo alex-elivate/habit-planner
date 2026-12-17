@@ -92,10 +92,8 @@ extension AppModel {
 
     /// Reload, backfill from Health, and replan reminders, one pass at a time.
     ///
-    /// Launch and becoming active both ask for this at once. Run side by side, each reminder
-    /// pass read the pending list, cleared it and added its own plan, and a plan built from
-    /// older data could add back a reminder the newer one had dropped. Each pass now waits
-    /// for the one before it.
+    /// Launch and becoming active both ask for this at once. Each pass waits for the one
+    /// before it, so Health is not read twice side by side.
     func refresh(health: HealthService, reminders: ReminderSettings) async {
         let previous = refreshing
         let pass = Task {

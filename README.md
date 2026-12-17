@@ -389,8 +389,9 @@ unreadable.
 ### Reminders
 
 Reminders are planned per day from each habit's schedule, 14 days ahead, and replanned every
-time the app opens or a habit changes. A day with nothing due gets no reminder, and today's
-drops out once the routine is finished. Reminder times are a per-device preference and live in
+time the app opens or its habits change, including changes synced from the Mac or watch and
+habits counted from Health. A day with nothing due gets no reminder, and today's drops out as
+soon as the routine is finished. Reminder times are a per-device preference and live in
 `UserDefaults`, not in the synced schema.
 
 Each reminder names one habit and has **Done** and **Skip** buttons that act on it from the

@@ -92,12 +92,17 @@ final class Launch {
                 self.bridge = bridge
             }
             // After the bridge, which sets its own hook. Every reload, so a reminder whose
-            // habit was done elsewhere loses its buttons.
+            // habit was done elsewhere loses its buttons, and a routine finished in the app,
+            // a widget, Siri, Health or another device drops today's reminder.
             let previous = model.afterReload
+            let reminders = reminders
             model.afterReload = { [weak model] in
                 previous?()
                 guard let model else { return }
-                Task { await ReminderActions.pruneDelivered(model: model) }
+                Task {
+                    await ReminderActions.pruneDelivered(model: model)
+                    await ReminderScheduler.reschedule(model: model, settings: reminders)
+                }
             }
             #if DEBUG
             if mode.isSeeded {
