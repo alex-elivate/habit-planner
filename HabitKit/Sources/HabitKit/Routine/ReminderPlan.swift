@@ -6,8 +6,8 @@ import Foundation
 /// reminder is what starts the routine. So reminders are planned per day from the schedule
 /// rather than set once as a daily repeat.
 ///
-/// Planned days run a fixed distance ahead and are replanned every time the app is opened or a
-/// habit changes. The cost is that reminders stop after `horizonDays` without a launch. That is
+/// Planned days run a fixed distance ahead and are replanned every time the app is opened or its
+/// habits reload, which follows every change made here or synced from another device. The cost is that reminders stop after `horizonDays` without a launch. That is
 /// a fair trade for an app whose premise is being opened twice a day, and it keeps the plan
 /// honest about pauses and schedule edits, which a repeating trigger cannot see.
 public enum ReminderPlan {
